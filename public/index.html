@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8384f">
+<title>VDownloader - Download Video dari Link</title>
+<meta name="description" content="Download video dari link langsung dalam berbagai kualitas. Gratis, cepat, tanpa login.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23e8384f'/%3E%3Cpath d='M7 6l5 12 5-12' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Design system & layout mengikuti xdownloader */
+:root{
+  --primary:#e8384f;--primary-hover:#d42e44;--primary-light:#fce8eb;--primary-lighter:#fff5f6;
+  --primary-glow:rgba(232,56,79,.15);--primary-soft:rgba(232,56,79,.08);
+  --accent:#ff6b81;--accent-light:#ffb3bf;
+  --bg:#fefcfd;--card:#fff;--border:#f0d5d9;--border-light:#f8e8eb;
+  --text:#2d1f24;--text-2:#8c6b73;--muted:#b89ca3;--surface:#faf0f2;--surface-alt:#f5e6e9;
+  --green:#22c55e;--amber:#f59e0b;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:
+  radial-gradient(ellipse 800px 600px at 20% 10%,rgba(232,56,79,.06) 0%,transparent 70%),
+  radial-gradient(ellipse 600px 500px at 80% 20%,rgba(255,107,129,.05) 0%,transparent 70%),
+  radial-gradient(ellipse 500px 400px at 50% 80%,rgba(232,56,79,.04) 0%,transparent 70%),
+  radial-gradient(circle 200px at 10% 90%,rgba(255,179,191,.08) 0%,transparent 70%);}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;background-image:radial-gradient(rgba(232,56,79,.07) 1px,transparent 1px);background-size:28px 28px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{position:relative;overflow:hidden;z-index:1}
+.topbar{height:4px;background:linear-gradient(90deg,rgba(232,56,79,0),var(--primary),rgba(232,56,79,0))}
+.deco{position:absolute;inset:0;pointer-events:none}
+.ring{position:absolute;border-radius:50%;border:1px solid}
+.r1{top:20px;left:46%;width:520px;height:520px;border-color:rgba(232,56,79,.07)}
+.r2{top:70px;left:56%;width:420px;height:420px;border-color:rgba(232,56,79,.05)}
+.hl{position:absolute;height:1px;background:linear-gradient(90deg,transparent,rgba(232,56,79,.12),transparent)}
+.h1l{top:150px;left:0;width:120px}.h2l{top:230px;left:0;width:80px}
+.dot{position:absolute;border-radius:50%;animation:float 6s ease-in-out infinite}
+.d1{top:200px;right:26%;width:13px;height:13px;background:rgba(232,56,79,.18)}
+.d2{top:300px;left:32%;width:8px;height:8px;background:rgba(255,107,129,.3);animation-delay:2s}
+.d3{top:360px;left:58%;width:8px;height:8px;background:rgba(232,56,79,.2);animation-delay:1s}
+.hero{position:relative;max-width:720px;margin:0 auto;padding:96px 16px 12px;text-align:center}
+.brand{display:inline-flex;align-items:center;gap:18px;margin-bottom:28px}
+.logo{flex:none;width:84px;height:84px;border-radius:22px;background:linear-gradient(135deg,var(--primary),var(--accent));display:grid;place-items:center;box-shadow:0 18px 36px -10px rgba(232,56,79,.5);transform:rotate(2deg)}
+.logo svg{width:42px;height:42px}
+.word{text-align:left}
+.word b{display:block;font-size:clamp(34px,10vw,48px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.word b span{color:var(--primary)}
+.word small{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;letter-spacing:.22em;color:var(--text-2);font-weight:500}
+.word small i{width:44px;height:2px;border-radius:2px;background:var(--primary)}
+.tag{margin:0 auto 6px;max-width:440px;font-size:clamp(19px,5.2vw,23px);font-weight:300;color:var(--text-2);line-height:1.5;text-wrap:balance}
+.tag strong{color:var(--text);font-weight:600}
+.perks{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:var(--text-2)}
+.perks span{display:inline-flex;align-items:center;gap:7px}
+.perks span::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.perks span:first-child::before{background:var(--green)}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar"></div>
+  <div class="deco"><div class="ring r1"></div><div class="ring r2"></div><div class="hl h1l"></div><div class="hl h2l"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div></div>
+  <div class="hero">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l7 14 7-14"/></svg></div>
+      <div class="word"><b>V<span>Down</span>loader</b><small><i></i>VIDEO DOWNLOADER</small></div>
+    </div>
+    <p class="tag">Download video dari <strong>link langsung</strong> dalam kualitas apa pun.</p>
+    <div class="perks"><span>Gratis</span><span>Cepat</span><span>Tanpa login</span></div>
+  </div>
+</header>
+
+<style>
+main{position:relative;z-index:1;width:100%;max-width:640px;margin:0 auto;padding:36px 16px 24px;flex:1}
+.box{background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border:1px solid var(--border-light);border-radius:24px;padding:10px;box-shadow:0 20px 50px -24px rgba(232,56,79,.35);transition:box-shadow .2s,border-color .2s}
+.box:focus-within{border-color:var(--accent-light);box-shadow:0 0 0 4px var(--primary-soft),0 20px 50px -24px rgba(232,56,79,.35)}
+.field{display:flex;align-items:center;gap:12px;padding:14px 12px 14px 16px}
+.field>svg{flex:none;width:22px;height:22px;color:var(--muted)}
+.field input{flex:1;border:0;outline:0;background:transparent;font:400 17px inherit;font-family:inherit;color:var(--text);padding:6px 0}
+.field input::placeholder{color:var(--muted)}
+.icon-btn{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--text-2);display:grid;place-items:center;cursor:pointer}
+.icon-btn:hover{background:var(--surface)}
+.icon-btn svg{width:22px;height:22px}
+.go{width:100%;min-height:58px;border:0;border-radius:18px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font:700 18px inherit;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 12px 26px -10px rgba(232,56,79,.6);transition:opacity .2s,transform .15s,box-shadow .2s}
+.go svg{width:22px;height:22px}
+.go:disabled{opacity:.38;box-shadow:none;cursor:not-allowed}
+.go:not(:disabled):active{transform:scale(.985)}
+.go .spin{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .8s linear infinite}
+.go:focus-visible,.icon-btn:focus-visible,.res:focus-within,.dlbig:focus-visible{outline:3px solid var(--accent-light);outline-offset:2px}
+.meta{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 0;margin:26px 0 0;font-size:14px;color:var(--muted)}
+.meta span{display:inline-flex;align-items:center;gap:6px;padding:0 12px;white-space:nowrap}
+.meta span+span{border-left:1.5px solid var(--border)}
+.meta svg{width:18px;height:18px}
+.err{display:none;margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--primary-lighter);border:1px solid var(--border);color:var(--primary-hover);font-size:14px;font-weight:500;animation:up .25s ease both}
+.err.on{display:flex;gap:10px;align-items:flex-start}
+.err svg{flex:none;width:18px;height:18px;margin-top:1px}
+.sep{height:1px;margin:44px 0 0;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+</style>
+<main>
+  <form class="box" id="f" novalidate>
+    <div class="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
+      <label for="url" style="position:absolute;left:-9999px">Link video</label>
+      <input id="url" type="url" inputmode="url" autocomplete="off" placeholder="Tempel link video di sini...">
+      <button type="button" class="icon-btn" id="paste" aria-label="Tempel dari clipboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h1.5A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5H8"/></svg></button>
+    </div>
+    <button class="go" id="go" type="submit" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 15v2.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V15"/></svg><span>Download</span></button>
+  </form>
+  <div class="meta">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>MP4</span>
+    <span>Pilih resolusi</span>
+    <span>Semua situs</span>
+  </div>
+  <div class="err" id="err" role="alert"></div>
+
+<style>
+.sec{margin-top:36px}
+/* Empty state */
+.empty{text-align:center;padding:8px 0 10px}
+.tiles{display:flex;justify-content:center;gap:clamp(12px,4vw,26px);margin-bottom:28px}
+.tile{width:clamp(84px,24vw,124px);aspect-ratio:3/2;border-radius:18px;background:rgba(252,232,235,.55);border:1px solid var(--border-light);display:grid;place-items:center;color:var(--accent-light)}
+.tile:nth-child(1){transform:rotate(-2deg)}.tile:nth-child(2){transform:translateY(10px)}.tile:nth-child(3){transform:rotate(2deg)}
+.tile svg{width:30px;height:30px}
+.empty p{margin:0;font-size:16px;color:var(--muted)}
+/* Processing */
+.proc{background:var(--card);border:1px solid var(--border-light);border-radius:22px;padding:22px;text-align:center;animation:up .3s ease both}
+.proc b{display:block;font-size:16px;margin:14px 0 4px}
+.proc p{margin:0;font-size:14px;color:var(--text-2)}
+.ring-spin{width:46px;height:46px;margin:0 auto;border-radius:50%;border:3px solid var(--primary-light);border-top-color:var(--primary);animation:spin .9s linear infinite}
+.track{position:relative;height:4px;border-radius:4px;background:var(--surface-alt);overflow:hidden;margin-top:18px}
+.track i{position:absolute;inset:0;width:40%;border-radius:4px;background:linear-gradient(90deg,var(--primary),var(--accent));animation:bar 1.2s ease-in-out infinite}
+/* Result */
+.result{background:var(--card);border:1px solid var(--border-light);border-radius:24px;overflow:hidden;box-shadow:0 20px 50px -28px rgba(232,56,79,.4);animation:up .35s ease both}
+.thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#2d1f24,#4a2d36);display:grid;place-items:center;overflow:hidden}
+.thumb::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(255,107,129,.35),transparent 60%),radial-gradient(circle at 80% 80%,rgba(232,56,79,.3),transparent 55%)}
+.play{position:relative;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .15s}
+.play:active{transform:scale(.94)}
+.thumb.playing{aspect-ratio:auto;display:block;background:#000}
+.thumb.playing::before{display:none}
+.thumb video{position:relative;display:block;width:100%;height:auto;max-height:75vh;margin:0 auto;background:#000;object-fit:contain}
+.fs{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.fs svg{width:16px;height:16px}
+.play svg{width:26px;height:26px;margin-left:3px}
+.chip{position:absolute;bottom:12px;right:12px;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);padding:4px 9px;border-radius:8px}
+.rbody{padding:18px}
+.rname{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.rsub{font-size:13px;color:var(--muted);margin-top:3px}
+.rlbl{font-size:13px;font-weight:600;color:var(--text-2);margin:18px 0 10px}
+.opts{display:grid;gap:10px}
+.res{position:relative;display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1.5px solid var(--border-light);background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
+.res input{position:absolute;opacity:0;pointer-events:none}
+.res .radio{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;transition:border-color .15s}
+.res .radio::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--primary);transform:scale(0);transition:transform .15s}
+.res:has(input:checked){border-color:var(--primary);background:var(--primary-lighter)}
+.res:has(input:checked) .radio{border-color:var(--primary)}
+.res:has(input:checked) .radio::after{transform:scale(1)}
+.rq{flex:1;font-weight:700;font-size:15px}
+.rq small{display:block;font-weight:500;font-size:12px;color:var(--text-2);margin-top:1px}
+.badge{flex:none;font-size:11px;font-weight:700;color:#fff;padding:3px 8px;border-radius:7px}
+.b-fhd{background:var(--green)}.b-hd{background:var(--primary)}.b-sd{background:var(--amber)}.b-x{background:var(--muted)}
+.size{flex:none;font-size:13px;font-weight:600;color:var(--text-2);white-space:nowrap}
+.dlbig{margin-top:16px;width:100%;min-height:56px;border-radius:16px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;text-decoration:none;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 26px -10px rgba(232,56,79,.6)}
+.dlbig svg{width:20px;height:20px}
+.dlbig.done{background:var(--green);box-shadow:0 12px 26px -10px rgba(34,197,94,.5)}
+.again{display:block;margin:14px auto 0;border:0;background:none;color:var(--text-2);font:600 14px inherit;font-family:inherit;cursor:pointer;min-height:40px}
+.note{margin:12px 0 0;font-size:12px;color:var(--muted);text-align:center}
+</style>
+  <div class="sep"></div>
+  <section class="sec" id="out" aria-live="polite"></section>
+</main>
+
+<style>
+footer{position:relative;z-index:1}
+.fin{max-width:640px;margin:0 auto;padding:8px 16px 28px;text-align:center;font-size:12px;color:var(--muted)}
+</style>
+<footer><div class="fin">VDownloader · Gunakan untuk video yang boleh kamu simpan</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nameOf=u=>{try{return decodeURIComponent(new URL(u).pathname.split("/").pop())||"video.mp4"}catch{return"video.mp4"}};
+const hostOf=u=>{try{return new URL(u).hostname}catch{return""}};
+const human=n=>{if(!n)return"";const u=["B","KB","MB","GB"];let i=0;while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(i>1?1:0)+" "+u[i]};
+const IC_DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 15v2.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V15"/></svg>';
+const IC_ERR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>';
+const EMPTY=`<div class="empty"><div class="tiles">
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></div>
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 15v2.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></div>
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></div>
+</div><p>Tempel link video di atas untuk mulai</p></div>`;
+function badge(label){
+  const q=parseInt((String(label).match(/(\d{3,4})/)||[])[1]||0);
+  if(q>=1080)return['b-fhd','Full HD'];if(q>=720)return['b-hd','HD'];if(q>=480)return['b-sd','SD'];if(q>0)return['b-x','Low'];
+  return['b-hd','Asli'];
+}
+const input=$("#url"),go=$("#go"),out=$("#out");
+let busy=false;
+const sync=()=>{go.disabled=busy||!input.value.trim()};
+function setBusy(b){busy=b;go.innerHTML=b?'<div class="spin"></div><span>Memproses...</span>':IC_DL+'<span>Download</span>';sync()}
+function showErr(m){const e=$("#err");e.innerHTML=m?IC_ERR+'<span>'+esc(m)+'</span>':"";e.classList.toggle("on",!!m)}
+out.innerHTML=EMPTY;
+try{input.value=localStorage.getItem("vdl-last")||""}catch{}
+sync();
+input.addEventListener("input",()=>{sync();showErr("")});
+$("#paste").addEventListener("click",async()=>{
+  try{const t=(await navigator.clipboard.readText()||"").trim();if(t){input.value=t;sync();input.focus()}}catch{input.focus()}
+});
+
+$("#f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const u=input.value.trim();
+  if(!/^https?:\/\/\S+$/i.test(u)){showErr("Link tidak valid. Tempel link yang diawali http:// atau https://");return}
+  showErr("");setBusy(true);
+  try{localStorage.setItem("vdl-last",u)}catch{}
+  out.innerHTML=`<div class="proc"><div class="ring-spin"></div><b>Memproses video...</b><p>Mencari file video dan resolusi yang tersedia</p><div class="track"><i></i></div></div>`;
+  try{
+    const r=await fetch("/api/info?url="+encodeURIComponent(u));
+    let d;try{d=await r.json()}catch{d={error:"Server membalas tidak terduga (HTTP "+r.status+")"}}
+    if(!d.sources||!d.sources.length)throw new Error(d.error||"Video tidak ditemukan di link ini.");
+    render(u,d.sources);
+  }catch(err){
+    out.innerHTML=EMPTY;showErr(err.message||"Gagal memproses video.");
+  }finally{setBusy(false)}
+});
+
+function render(src,list){
+  const name=/\.(mp4|webm|m4v|mov)$/i.test(nameOf(src))?nameOf(src):nameOf(list[0].url);
+  const total=list.length;
+  out.innerHTML=`<div class="result">
+    <div class="thumb" id="thumb"><button type="button" class="play" id="playBtn" aria-label="Putar video"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button><span class="chip">MP4</span></div>
+    <div class="rbody">
+      <div class="rname">${esc(name)}</div>
+      <div class="rsub">${esc(hostOf(src))} · ${total} resolusi tersedia</div>
+      <div class="rlbl">Pilih resolusi</div>
+      <div class="opts">${list.map((s,i)=>{const [c,t]=badge(s.label);return `<label class="res"><input type="radio" name="q" value="${i}" ${i===0?"checked":""}><span class="radio"></span><span class="rq">${esc(s.label==="Asli"?"Kualitas asli":s.label)}<small>MP4</small></span><span class="badge ${c}">${esc(t)}</span><span class="size">${esc(human(s.size)||"")}</span></label>`}).join("")}</div>
+      <a class="dlbig" id="dl" href="#">${IC_DL}<span>Download</span></a>
+      <p class="note">File langsung masuk ke folder Download di HP-mu.</p>
+      <button type="button" class="again" id="again">Download video lain</button>
+    </div></div>`;
+  const dl=$("#dl");
+  const upd=()=>{const s=list[+(out.querySelector('input[name=q]:checked')||{value:0}).value];
+    dl.href="/api/dl?url="+encodeURIComponent(s.url)+(s.ref?"&ref="+encodeURIComponent(s.ref):"");
+    dl.classList.remove("done");dl.lastElementChild.textContent="Download"+(s.size?" ("+human(s.size)+")":"")};
+  const stream=s=>"/api/dl?url="+encodeURIComponent(s.url)+(s.ref?"&ref="+encodeURIComponent(s.ref):"")+"&inline=1";
+  const cur=()=>list[+(out.querySelector('input[name=q]:checked')||{value:0}).value];
+  const FS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const play=()=>{const t=$("#thumb");const was=t.querySelector("video");const at=was?was.currentTime:0;
+    t.classList.add("playing");
+    t.innerHTML=`<video controls autoplay playsinline preload="metadata" src="${esc(stream(cur()))}"></video><button type="button" class="fs" id="fsBtn" aria-label="Layar penuh">${FS}Layar penuh</button>`;
+    const v=t.querySelector("video");if(at)v.addEventListener("loadedmetadata",()=>{v.currentTime=at},{once:true});
+    $("#fsBtn").addEventListener("click",async()=>{try{
+      if(v.requestFullscreen)await v.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+      if(v.videoWidth>v.videoHeight&&screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{});
+    }catch{}});
+  };
+  $("#playBtn").addEventListener("click",play);
+  out.querySelectorAll('input[name=q]').forEach(r=>r.addEventListener("change",()=>{upd();if($("#thumb video"))play()}));upd();
+  dl.addEventListener("click",()=>{setTimeout(()=>{dl.classList.add("done");dl.lastElementChild.textContent="Download dimulai"},150)});
+  $("#again").addEventListener("click",()=>{input.value="";sync();out.innerHTML=EMPTY;input.focus();window.scrollTo({top:0,behavior:"smooth"})});
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+}
+}
+</script>
+</body>
+</html>
